@@ -86,7 +86,7 @@ function getIndexData({ siteDir }) {
  * Generates all data-driven pages (projects + datasets).
  * Called by build.js after the static routes are compiled.
  */
-function compileDataRoutes({ pug, siteConfig, siteSubdirectory, siteDir, assets, siteAssets, outputDir }) {
+function compileDataRoutes({ pug, siteDir, siteAssets, outputDir, templateLocals }) {
   const dataRoutes = siteAssets.main.dataRoutes;
   if (!dataRoutes || dataRoutes.length === 0) return;
 
@@ -109,10 +109,7 @@ function compileDataRoutes({ pug, siteConfig, siteSubdirectory, siteDir, assets,
         const outPath = path.join(outputDir, `projects/${p.title_key}/index.html`);
         try {
           const html = pug.renderFile(template, {
-            siteConfig,
-            siteSubdirectory,
-            assets,
-            env: process.env.NODE_ENV || 'production',
+            ...templateLocals,
             title: TITLE_BASE + 'Coastal and Ocean Modeling Testbed Projects | ' + project.title,
             data: { projectTitles, project },
             title_key: p.title_key,
@@ -143,10 +140,7 @@ function compileDataRoutes({ pug, siteConfig, siteSubdirectory, siteDir, assets,
 
         try {
           const html = pug.renderFile(template, {
-            siteConfig,
-            siteSubdirectory,
-            assets,
-            env: process.env.NODE_ENV || 'production',
+            ...templateLocals,
             title: TITLE_BASE + 'Coastal and Ocean Modeling Testbed Projects | ' + projectTitle + ' | Datasets',
             dataset: prepared,
             projectTitle,

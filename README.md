@@ -77,6 +77,8 @@ Assets are managed through `assets.json` files:
 - Global assets are defined in the root `assets.json`
 - Site-specific assets are defined in `sites/[site-name]/assets.json`
 
+Set `main.googleTagManagerId` in a site's `assets.json` to enable Google Tag Manager with `NODE_ENV=production`. 
+
 ### Templates
 
 The project uses Pug templates located in the `views/` directory. Templates can access:

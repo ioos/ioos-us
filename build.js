@@ -34,7 +34,7 @@ function loadAssets(site) {
 }
 
 // Compile Pug templates to HTML
-function compilePugTemplates(siteConfig, siteSubdirectory, assets, siteAssets, extraIndexData) {
+function compilePugTemplates(siteAssets, templateLocals, extraIndexData) {
   const viewsDir = path.join(__dirname, 'views');
   const outputDir = path.join(__dirname, 'static');
 
@@ -55,10 +55,7 @@ function compilePugTemplates(siteConfig, siteSubdirectory, assets, siteAssets, e
 
     try {
       const html = pug.renderFile(template, {
-        siteConfig: siteConfig,
-        siteSubdirectory: siteSubdirectory,
-        assets,
-        env: process.env.NODE_ENV || 'production',
+        ...templateLocals,
         title: siteAssets.main.routes[route].title ?? siteAssets.main.routes['index'].title,
         ...extra
       });
@@ -170,16 +167,22 @@ function build() {
   const sourcePath = path.join(__dirname, `sites/${SITE_CONFIG}`);
   const outputDir = path.join(__dirname, 'static');
 
+  const templateLocals = {
+    siteConfig: SITE_CONFIG,
+    siteSubdirectory: SITE_SUBDIRECTORY,
+    assets,
+    env: process.env.NODE_ENV,
+    googleTagManagerId: siteAssets.main.googleTagManagerId
+  };
+
   // Check for a site-specific build module
   const siteBuild = loadSiteBuildModule(SITE_CONFIG);
   const buildContext = {
     pug, fs, path,
-    siteConfig: SITE_CONFIG,
-    siteSubdirectory: SITE_SUBDIRECTORY,
     siteDir: sourcePath,
-    assets,
     siteAssets,
-    outputDir
+    outputDir,
+    templateLocals
   };
 
   // If the site provides getIndexData, merge that into the initial template render
@@ -189,7 +192,7 @@ function build() {
   }
 
   // Compile Pug templates for static routes
-  compilePugTemplates(SITE_CONFIG, SITE_SUBDIRECTORY, assets, siteAssets, extraIndexData);
+  compilePugTemplates(siteAssets, templateLocals, extraIndexData);
 
   // If the site provides compileDataRoutes, call it for data-driven pages
   if (siteBuild && typeof siteBuild.compileDataRoutes === 'function') {
